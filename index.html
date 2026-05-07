@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1a0a00" />
+  <title>Fatouch - Horas</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f0900;
+      --surface: #1c1100;
+      --surface2: #2a1a00;
+      --border: #3d2800;
+      --accent: #e8800a;
+      --accent2: #f5a832;
+      --text: #f0ddb0;
+      --text2: #9a7a45;
+      --night: #3a5fa0;
+      --night-bg: #0d1a30;
+      --day: #c07000;
+      --day-bg: #2a1800;
+      --mono: 'IBM Plex Mono', monospace;
+      --sans: 'IBM Plex Sans', sans-serif;
+      --r: 4px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-weight: 300;
+      min-height: 100vh;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 0 0 80px;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    header h1 {
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 18px;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+    }
+
+    header .subtitle {
+      font-size: 11px;
+      color: var(--text2);
+      font-family: var(--mono);
+      margin-top: 2px;
+    }
+
+    .nav-month {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-month button {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text2);
+      width: 32px;
+      height: 32px;
+      border-radius: var(--r);
+      cursor: pointer;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .nav-month button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .nav-month .month-label {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .summary-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .summary-item {
+      background: var(--surface);
+      padding: 12px 16px;
+      text-align: center;
+    }
+
+    .summary-item .val {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--accent2);
+      line-height: 1;
+    }
+
+    .summary-item .lbl {
+      font-size: 10px;
+      color: var(--text2);
+      margin-top: 3px;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .section {
+      padding: 16px 20px;
+    }
+
+    .section-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text2);
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 10px;
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text2);
+      margin-bottom: 5px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 14px;
+      padding: 9px 12px;
+      outline: none;
+      transition: border-color 0.15s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent);
+    }
+
+    .field select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%239a7a45'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+    }
+
+    .turno-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+    }
+
+    .turno-btn {
+      background: var(--surface2);
+      border: none;
+      color: var(--text2);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .turno-btn.active-dia {
+      background: var(--day-bg);
+      color: var(--day);
+      border-color: var(--day);
+    }
+
+    .turno-btn.active-noche {
+      background: var(--night-bg);
+      color: #7aaae8;
+    }
+
+    .turno-btn:first-child { border-right: 1px solid var(--border); }
+
+    .btn-add {
+      width: 100%;
+      background: var(--accent);
+      border: none;
+      border-radius: var(--r);
+      color: #0f0900;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 12px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      transition: background 0.15s;
+      margin-top: 4px;
+    }
+
+    .btn-add:hover { background: var(--accent2); }
+    .btn-add:active { transform: scale(0.98); }
+
+    .entries-list {
+      display: grid;
+      gap: 6px;
+    }
+
+    .entry-item {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .entry-turno {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .entry-turno.dia {
+      background: var(--day-bg);
+      color: var(--day);
+      border: 1px solid #3d2200;
+    }
+
+    .entry-turno.noche {
+      background: var(--night-bg);
+      color: #7aaae8;
+      border: 1px solid #1a2a45;
+    }
+
+    .entry-date {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .entry-date .weekday {
+      font-size: 10px;
+      color: var(--text2);
+      display: block;
+      margin-top: 1px;
+    }
+
+    .entry-hours {
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--accent2);
+    }
+
+    .entry-hours span {
+      font-size: 10px;
+      color: var(--text2);
+      font-weight: 400;
+    }
+
+    .btn-del {
+      background: none;
+      border: none;
+      color: var(--border);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 4px;
+      line-height: 1;
+      transition: color 0.15s;
+    }
+
+    .btn-del:hover { color: #c03030; }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--text2);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 30px 0;
+    }
+
+    .btn-export {
+      width: 100%;
+      background: none;
+      border: 1px solid var(--accent);
+      border-radius: var(--r);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 11px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      transition: all 0.15s;
+    }
+
+    .btn-export:hover {
+      background: var(--accent);
+      color: #0f0900;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 90px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--accent);
+      color: #0f0900;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 20px;
+      opacity: 0;
+      transition: all 0.25s;
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .nota-field {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+      padding: 9px 12px;
+      outline: none;
+      resize: none;
+      height: 56px;
+      transition: border-color 0.15s;
+    }
+
+    .nota-field:focus { border-color: var(--accent); }
+
+    /* Print / export styles */
+    @media print {
+      body { background: white; color: black; max-width: none; padding: 20px; }
+      header, .nav-month, .summary-bar, .section:last-child, .btn-del, .btn-add, .btn-export { display: none; }
+      .entry-item { border: 1px solid #ccc; margin-bottom: 6px; }
+      .entry-turno.dia { background: #fff3cd; color: #7a4000; border-color: #ccc; }
+      .entry-turno.noche { background: #d0e4f7; color: #0a2a50; border-color: #ccc; }
+      .entry-hours { color: #333; }
+      .entry-date { color: #000; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>FATOUCH / HORAS</h1>
+  <div class="subtitle" id="headerSub">cargando...</div>
+</header>
+
+<div class="nav-month">
+  <button id="btnPrev">&#8592;</button>
+  <div class="month-label" id="monthLabel">-</div>
+  <button id="btnNext">&#8594;</button>
+</div>
+
+<div class="summary-bar">
+  <div class="summary-item">
+    <div class="val" id="sumTotal">0</div>
+    <div class="lbl">Horas</div>
+  </div>
+  <div class="summary-item">
+    <div class="val" id="sumDias">0</div>
+    <div class="lbl">Turnos</div>
+  </div>
+  <div class="summary-item">
+    <div class="val" id="sumNoche">0h</div>
+    <div class="lbl">Noche</div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Agregar jornada</div>
+  <div class="form-grid">
+    <div class="form-row">
+      <div class="field">
+        <label>Fecha</label>
+        <input type="date" id="inputFecha" />
+      </div>
+      <div class="field">
+        <label>Horas</label>
+        <input type="number" id="inputHoras" min="1" max="24" step="0.5" placeholder="8" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Turno</label>
+      <div class="turno-toggle">
+        <button class="turno-btn active-dia" id="btnDia" onclick="setTurno('dia')">Dia</button>
+        <button class="turno-btn" id="btnNoche" onclick="setTurno('noche')">Noche</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>Nota (opcional)</label>
+      <textarea class="nota-field" id="inputNota" placeholder="ej: doble turno, evento..."></textarea>
+    </div>
+    <button class="btn-add" onclick="addEntry()">+ Agregar</button>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Registro del mes</div>
+  <div class="entries-list" id="entriesList">
+    <div class="empty-msg">Sin registros este mes</div>
+  </div>
+</div>
+
+<div class="section">
+  <button class="btn-export" onclick="exportReport()">Exportar informe TXT</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const DIAS_ES = ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'];
+  const MESES_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+  let turnoSelected = 'dia';
+  let currentYear = new Date().getFullYear();
+  let currentMonth = new Date().getMonth(); // 0-indexed
+
+  function storageKey(y, m) {
+    return `fatouch_${y}_${String(m+1).padStart(2,'0')}`;
+  }
+
+  function getEntries(y, m) {
+    try {
+      return JSON.parse(localStorage.getItem(storageKey(y, m)) || '[]');
+    } catch { return []; }
+  }
+
+  function saveEntries(y, m, entries) {
+    localStorage.setItem(storageKey(y, m), JSON.stringify(entries));
+  }
+
+  function setTurno(t) {
+    turnoSelected = t;
+    document.getElementById('btnDia').className = 'turno-btn' + (t === 'dia' ? ' active-dia' : '');
+    document.getElementById('btnNoche').className = 'turno-btn' + (t === 'noche' ? ' active-noche' : '');
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2000);
+  }
+
+  function addEntry() {
+    const fecha = document.getElementById('inputFecha').value;
+    const horas = parseFloat(document.getElementById('inputHoras').value);
+    const nota = document.getElementById('inputNota').value.trim();
+
+    if (!fecha) { showToast('Selecciona una fecha'); return; }
+    if (!horas || horas <= 0 || horas > 24) { showToast('Horas invalidas'); return; }
+
+    const d = new Date(fecha + 'T00:00:00');
+    const y = d.getFullYear();
+    const mo = d.getMonth();
+
+    const entries = getEntries(y, mo);
+    entries.push({ id: Date.now(), fecha, horas, turno: turnoSelected, nota });
+    entries.sort((a, b) => a.fecha.localeCompare(b.fecha));
+    saveEntries(y, mo, entries);
+
+    // switch view to that month if different
+    currentYear = y;
+    currentMonth = mo;
+
+    document.getElementById('inputHoras').value = '';
+    document.getElementById('inputNota').value = '';
+    showToast('Jornada agregada');
+    render();
+  }
+
+  function deleteEntry(id) {
+    const entries = getEntries(currentYear, currentMonth).filter(e => e.id !== id);
+    saveEntries(currentYear, currentMonth, entries);
+    render();
+  }
+
+  function render() {
+    const entries = getEntries(currentYear, currentMonth);
+    const label = document.getElementById('monthLabel');
+    label.textContent = `${MESES_ES[currentMonth]} ${currentYear}`;
+
+    const hoy = new Date();
+    document.getElementById('headerSub').textContent =
+      `${hoy.toLocaleDateString('es-ES', {weekday:'long', day:'numeric', month:'long'})}`;
+
+    // summary
+    const total = entries.reduce((s, e) => s + e.horas, 0);
+    const noche = entries.filter(e => e.turno === 'noche').reduce((s, e) => s + e.horas, 0);
+    document.getElementById('sumTotal').textContent = total % 1 === 0 ? total : total.toFixed(1);
+    document.getElementById('sumDias').textContent = entries.length;
+    document.getElementById('sumNoche').textContent = (noche % 1 === 0 ? noche : noche.toFixed(1)) + 'h';
+
+    // list
+    const list = document.getElementById('entriesList');
+    if (entries.length === 0) {
+      list.innerHTML = '<div class="empty-msg">Sin registros este mes</div>';
+      return;
+    }
+
+    list.innerHTML = entries.map(e => {
+      const d = new Date(e.fecha + 'T00:00:00');
+      const dayName = DIAS_ES[d.getDay()];
+      const dayNum = d.getDate();
+      const h = e.horas % 1 === 0 ? e.horas : e.horas.toFixed(1);
+      const notaHtml = e.nota ? `<div style="font-size:10px;color:var(--text2);margin-top:2px;font-family:var(--mono)">${escHtml(e.nota)}</div>` : '';
+      return `
+        <div class="entry-item">
+          <span class="entry-turno ${e.turno}">${e.turno === 'dia' ? 'Dia' : 'Noche'}</span>
+          <div class="entry-date">
+            ${dayName} ${dayNum}
+            ${notaHtml}
+          </div>
+          <div class="entry-hours">${h}<span>h</span></div>
+          <button class="btn-del" onclick="deleteEntry(${e.id})">x</button>
+        </div>`;
+    }).join('');
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function exportReport() {
+    const entries = getEntries(currentYear, currentMonth);
+    if (entries.length === 0) { showToast('Sin datos para exportar'); return; }
+
+    const total = entries.reduce((s, e) => s + e.horas, 0);
+    const dia = entries.filter(e => e.turno === 'dia').reduce((s, e) => s + e.horas, 0);
+    const noche = entries.filter(e => e.turno === 'noche').reduce((s, e) => s + e.horas, 0);
+    const diasTrabajados = entries.length;
+
+    const lines = [];
+    lines.push('==================================================');
+    lines.push(`  BAR FATOUCH - INFORME DE HORAS`);
+    lines.push(`  ${MESES_ES[currentMonth].toUpperCase()} ${currentYear}`);
+    lines.push('==================================================');
+    lines.push('');
+    lines.push('DETALLE DE JORNADAS:');
+    lines.push('--------------------------------------------------');
+
+    entries.forEach(e => {
+      const d = new Date(e.fecha + 'T00:00:00');
+      const dayName = DIAS_ES[d.getDay()];
+      const dayNum = String(d.getDate()).padStart(2, '0');
+      const turnoStr = e.turno === 'dia' ? '[DIA  ]' : '[NOCHE]';
+      const h = (e.horas % 1 === 0 ? e.horas : e.horas.toFixed(1)) + 'h';
+      const notaStr = e.nota ? `  // ${e.nota}` : '';
+      lines.push(`  ${dayName} ${dayNum}  ${turnoStr}  ${h.padStart(5)}${notaStr}`);
+    });
+
+    lines.push('--------------------------------------------------');
+    lines.push('');
+    lines.push('RESUMEN:');
+    lines.push(`  Turnos trabajados : ${diasTrabajados}`);
+    lines.push(`  Horas turno dia   : ${dia % 1 === 0 ? dia : dia.toFixed(1)}h`);
+    lines.push(`  Horas turno noche : ${noche % 1 === 0 ? noche : noche.toFixed(1)}h`);
+    lines.push(`  TOTAL HORAS       : ${total % 1 === 0 ? total : total.toFixed(1)}h`);
+    lines.push('');
+    lines.push('==================================================');
+    lines.push(`  Generado: ${new Date().toLocaleDateString('es-ES')}`);
+    lines.push('==================================================');
+
+    const text = lines.join('\n');
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `fatouch_${currentYear}_${String(currentMonth+1).padStart(2,'0')}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Informe exportado');
+  }
+
+  document.getElementById('btnPrev').onclick = () => {
+    currentMonth--;
+    if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+    render();
+  };
+
+  document.getElementById('btnNext').onclick = () => {
+    currentMonth++;
+    if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+    render();
+  };
+
+  // set today's date by default
+  const today = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  document.getElementById('inputFecha').value =
+    `${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
+
+  // register service worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  render();
+</script>
+</body>
+</html>
